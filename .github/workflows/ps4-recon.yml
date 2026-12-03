@@ -1,5 +1,5 @@
 name: PS4 recon
-on: workflow_dispatch
+on: push
 jobs:
   recon:
     runs-on: ubuntu-latest
