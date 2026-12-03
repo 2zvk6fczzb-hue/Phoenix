@@ -9,13 +9,43 @@ jobs:
         run: g++ -Wall -Wextra -o pce src/app/main.cpp
       - name: Run
         run: ./pce && cat phoenix_report.txt
-      - name: List release assets
+  ps4-build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Install clang and lld
+        run: sudo apt-get update && sudo apt-get install -y clang lld
+      - name: Download toolchain
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release view --repo OpenOrbis/OpenOrbis-PS4-Toolchain --json tagName,assets --jq '.tagName, (.assets[] | .name + " " + (.size|tostring))'
-      - name: Show hello_world sample
         run: |
-          git clone --depth 1 https://github.com/OpenOrbis/OpenOrbis-PS4-Toolchain.git tc
-          ls tc/samples
-          ls tc/samples/hello_world
-          cat tc/samples/hello_world/Makefile
+          mkdir -p $HOME/oo
+          gh release download v0.5.4 --repo OpenOrbis/OpenOrbis-PS4-Toolchain --pattern 'toolchain-llvm-18.tar.gz' --dir $HOME/oo
+          tar -xzf $HOME/oo/toolchain-llvm-18.tar.gz -C $HOME/oo
+          ls $HOME/oo
+      - name: Find toolchain root
+        run: |
+          BINDIR=$(find $HOME/oo -type d -path '*/bin/linux' | head -1)
+          echo "BINDIR=$BINDIR"
+          OO=$(dirname $(dirname "$BINDIR"))
+          echo "OO_PS4_TOOLCHAIN=$OO" >> $GITHUB_ENV
+          ls $OO
+          ls $BINDIR
+      - name: Build hello_world sample
+        env:
+          DOTNET_SYSTEM_GLOBALIZATION_INVARIANT: "1"
+        run: |
+          chmod +x $OO_PS4_TOOLCHAIN/bin/linux/* || true
+          if [ ! -d "$OO_PS4_TOOLCHAIN/samples/hello_world" ]; then
+            git clone --depth 1 https://github.com/OpenOrbis/OpenOrbis-PS4-Toolchain.git $HOME/tcsrc
+            mkdir -p $OO_PS4_TOOLCHAIN/samples
+            cp -r $HOME/tcsrc/samples/. $OO_PS4_TOOLCHAIN/samples/
+          fi
+          cp -r $OO_PS4_TOOLCHAIN/samples/hello_world $HOME/hw
+          cd $HOME/hw
+          make
+          ls -la *.pkg
+      - name: Upload PKG
+        uses: actions/upload-artifact@v4
+        with:
+          name: hello-world-pkg
+          path: /home/runner/hw/*.pkg
