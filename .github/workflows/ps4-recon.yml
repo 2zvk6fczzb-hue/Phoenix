@@ -1,0 +1,16 @@
+name: PS4 recon
+on: workflow_dispatch
+jobs:
+  recon:
+    runs-on: ubuntu-latest
+    steps:
+      - name: List release assets
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release view --repo OpenOrbis/OpenOrbis-PS4-Toolchain --json tagName,assets --jq '.tagName, (.assets[] | .name + " " + (.size|tostring))'
+      - name: Show hello_world sample
+        run: |
+          git clone --depth 1 https://github.com/OpenOrbis/OpenOrbis-PS4-Toolchain.git tc
+          ls tc/samples
+          ls tc/samples/hello_world
+          cat tc/samples/hello_world/Makefile
