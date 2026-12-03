@@ -35,18 +35,20 @@ jobs:
           DOTNET_SYSTEM_GLOBALIZATION_INVARIANT: "1"
         run: |
           chmod +x $OO_PS4_TOOLCHAIN/bin/linux/* || true
-          if [ ! -d "$OO_PS4_TOOLCHAIN/samples/hello_world" ]; then
+          if [ ! -d "$OO_PS4_TOOLCHAIN/samples/_common" ] || [ ! -d "$OO_PS4_TOOLCHAIN/samples/hello_world" ]; then
             git clone --depth 1 https://github.com/OpenOrbis/OpenOrbis-PS4-Toolchain.git $HOME/tcsrc
             mkdir -p $OO_PS4_TOOLCHAIN/samples
             cp -r $HOME/tcsrc/samples/. $OO_PS4_TOOLCHAIN/samples/
           fi
           mkdir -p $HOME/build
-          cp -r $OO_PS4_TOOLCHAIN/samples/hello_world $HOME/build/hello_world
-          cd $HOME/build/hello_world
+          cp -r $OO_PS4_TOOLCHAIN/samples $HOME/build/samples
+          cd $HOME/build/samples/hello_world
+          ls
+          ls hello_world
           make
           ls -la *.pkg
       - name: Upload PKG
         uses: actions/upload-artifact@v4
         with:
           name: hello-world-pkg
-          path: /home/runner/build/hello_world/*.pkg
+          path: /home/runner/build/samples/hello_world/*.pkg
