@@ -16,16 +16,9 @@ jobs:
         run: sudo apt-get update && sudo apt-get install -y clang lld
       - name: Install libssl1.1 (needed by PkgTool)
         run: |
-          for BASE in http://archive.ubuntu.com/ubuntu/pool/main/o/openssl http://security.ubuntu.com/ubuntu/pool/main/o/openssl; do
-            DEB=$(curl -fsSL $BASE/ | grep -o 'libssl1.1_[^"<> ]*_amd64.deb' | sort -uV | tail -1)
-            if [ -n "$DEB" ]; then
-              echo "Found $DEB at $BASE"
-              curl -fsSL -o /tmp/libssl1.1.deb $BASE/$DEB
-              break
-            fi
-          done
-          ls -la /tmp/libssl1.1.deb
-          sudo dpkg -i /tmp/libssl1.1.deb
+          echo "deb http://security.ubuntu.com/ubuntu focal-security main" | sudo tee /etc/apt/sources.list.d/focal-security.list
+          sudo apt-get update
+          sudo apt-get install -y libssl1.1
           ls /usr/lib/x86_64-linux-gnu | grep -i libssl
       - name: Download toolchain
         env:
