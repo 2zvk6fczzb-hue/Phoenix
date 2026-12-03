@@ -40,12 +40,13 @@ jobs:
             mkdir -p $OO_PS4_TOOLCHAIN/samples
             cp -r $HOME/tcsrc/samples/. $OO_PS4_TOOLCHAIN/samples/
           fi
-          cp -r $OO_PS4_TOOLCHAIN/samples/hello_world $HOME/hw
-          cd $HOME/hw
+                    mkdir -p $HOME/build
+          cp -r $OO_PS4_TOOLCHAIN/samples/hello_world $HOME/build/hello_world
+          cd $HOME/build/hello_world
           make
           ls -la *.pkg
       - name: Upload PKG
         uses: actions/upload-artifact@v4
         with:
           name: hello-world-pkg
-          path: /home/runner/hw/*.pkg
+                    path: /home/runner/build/hello_world/*.pkg
