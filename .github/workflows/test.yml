@@ -5,13 +5,19 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Build
+      - name: Build ELF reader
         run: g++ -Wall -Wextra -o pce src/app/main.cpp
-      - name: Run
+      - name: Run ELF reader
         run: ./pce && cat phoenix_report.txt
+      - name: Build and run CPU scan (Linux, for logic check)
+        run: |
+          g++ -Wall -Wextra -DPCE_LOCAL -o pce_cpu ps4/main.cpp
+          ./pce_cpu
+          cat pce_report.txt
   ps4-build:
     runs-on: ubuntu-latest
     steps:
+      - uses: actions/checkout@v4
       - name: Install clang and lld
         run: sudo apt-get update && sudo apt-get install -y clang lld
       - name: Install libssl1.1 (needed by PkgTool)
@@ -19,7 +25,6 @@ jobs:
           echo "deb http://security.ubuntu.com/ubuntu focal-security main" | sudo tee /etc/apt/sources.list.d/focal-security.list
           sudo apt-get update
           sudo apt-get install -y libssl1.1
-          ls /usr/lib/x86_64-linux-gnu | grep -i libssl
       - name: Download toolchain
         env:
           GH_TOKEN: ${{ github.token }}
@@ -27,16 +32,12 @@ jobs:
           mkdir -p $HOME/oo
           gh release download v0.5.4 --repo OpenOrbis/OpenOrbis-PS4-Toolchain --pattern 'toolchain-llvm-18.tar.gz' --dir $HOME/oo
           tar -xzf $HOME/oo/toolchain-llvm-18.tar.gz -C $HOME/oo
-          ls $HOME/oo
       - name: Find toolchain root
         run: |
           BINDIR=$(find $HOME/oo -type d -path '*/bin/linux' | head -1)
-          echo "BINDIR=$BINDIR"
           OO=$(dirname $(dirname "$BINDIR"))
           echo "OO_PS4_TOOLCHAIN=$OO" >> $GITHUB_ENV
-          ls $OO
-          ls $BINDIR
-      - name: Build hello_world sample
+      - name: Build Phoenix PCE PKG
         env:
           DOTNET_SYSTEM_GLOBALIZATION_INVARIANT: "1"
           CLR_OPENSSL_VERSION_OVERRIDE: "1.1"
@@ -50,10 +51,15 @@ jobs:
           mkdir -p $HOME/build
           cp -r $OO_PS4_TOOLCHAIN/samples $HOME/build/samples
           cd $HOME/build/samples/hello_world
+          rm -f hello_world/*.c hello_world/*.cpp hello_world/*.h
+          cp $GITHUB_WORKSPACE/ps4/main.cpp $GITHUB_WORKSPACE/ps4/cpu_scan.h hello_world/
+          sed -i -e 's/^TITLE := .*/TITLE := Phoenix PCE/' -e 's/^TITLE_ID := .*/TITLE_ID := PHNX00001/' -e 's/^CONTENT_ID := .*/CONTENT_ID := IV0000-PHNX00001_00-PHOENIXPCE000000/' Makefile
+          grep -E '^(TITLE|TITLE_ID|CONTENT_ID) :=' Makefile
+          ls hello_world
           make
           ls -la *.pkg
       - name: Upload PKG
         uses: actions/upload-artifact@v4
         with:
-          name: hello-world-pkg
+          name: phoenix-pce-pkg
           path: /home/runner/build/samples/hello_world/*.pkg
