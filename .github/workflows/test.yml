@@ -51,10 +51,13 @@ jobs:
           mkdir -p $HOME/build
           cp -r $OO_PS4_TOOLCHAIN/samples $HOME/build/samples
           cd $HOME/build/samples/hello_world
+          echo "=== Makefile head (cat -A shows hidden characters) ==="
+          head -12 Makefile | cat -A
           rm -f hello_world/*.c hello_world/*.cpp hello_world/*.h
           cp $GITHUB_WORKSPACE/ps4/main.cpp $GITHUB_WORKSPACE/ps4/cpu_scan.h hello_world/
-          sed -i -e 's/^TITLE := .*/TITLE := Phoenix PCE/' -e 's/^TITLE_ID := .*/TITLE_ID := PHNX00001/' -e 's/^CONTENT_ID := .*/CONTENT_ID := IV0000-PHNX00001_00-PHOENIXPCE000000/' Makefile
-          grep -E '^(TITLE|TITLE_ID|CONTENT_ID) :=' Makefile
+          sed -i -e 's/^TITLE[[:space:]]*:=.*/TITLE := Phoenix PCE/' -e 's/^TITLE_ID[[:space:]]*:=.*/TITLE_ID := PHNX00001/' -e 's/^CONTENT_ID[[:space:]]*:=.*/CONTENT_ID := IV0000-PHNX00001_00-PHOENIXPCE000000/' Makefile
+          echo "=== Makefile after edit ==="
+          grep -nE '^(TITLE|TITLE_ID|CONTENT_ID)[[:space:]]*:=' Makefile || echo "WARNING: no TITLE lines matched"
           ls hello_world
           make
           ls -la *.pkg
