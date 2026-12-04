@@ -13,7 +13,7 @@ jobs:
         run: |
           g++ -Wall -Wextra -DPCE_LOCAL -o pce_cpu ps4/main.cpp
           ./pce_cpu
-          cat pce_report.txt
+          cat pce_stage.txt
   ps4-build:
     runs-on: ubuntu-latest
     steps:
