@@ -10,3 +10,4 @@
 - Open issue: app shows CE-34878-0 after finishing (stage 8 written). Hypothesis: return from main. Experiment: idle loop after stage 8. Result: pending.
 - Open issue (CE-34878-0 after stage 8): idle-loop experiment deployed. CI green. PS4 result: pending.
 - Open issue RESOLVED (evidence: user report on PS4): CE-34878-0 no longer appears after adding idle loop at end of main. Cause: returning from main. Still to confirm: pce_stage.txt content and behavior on Close Application.
+- M3c: src/emu/bench.h + tests/test_bench.cpp + PS4 benchmark stage. Local Linux numbers (noisy): emu PEXT ~600 ticks/op, emu FMA dekker ~5-7 ticks/op. PS4 -O2 build: set via Makefile EXTRAFLAGS. GitHub CI and PS4 results: pending.
