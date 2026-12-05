@@ -53,6 +53,8 @@ jobs:
           cd $HOME/build/samples/hello_world
           rm -f hello_world/*.c hello_world/*.cpp hello_world/*.h
           cp $GITHUB_WORKSPACE/ps4/main.cpp $GITHUB_WORKSPACE/ps4/cpu_scan.h hello_world/
+          mkdir -p src/emu
+          cp $GITHUB_WORKSPACE/src/emu/*.h src/emu/
           sed -i -e 's/^TITLE[[:space:]]*:=.*/TITLE := Phoenix PCE/' -e 's/^TITLE_ID[[:space:]]*:=.*/TITLE_ID := PHNX00001/' -e 's/^CONTENT_ID[[:space:]]*:=.*/CONTENT_ID := IV0000-PHNX00001_00-PHOENIXPCE000000/' Makefile
           make
           ls -la *.pkg
