@@ -6,3 +6,4 @@
 - M3a: src/emu (bmi2.h, fma.h, selftest.h) + tests/test_emu.cpp. Local Linux test: PEXT/PDEP 0 mismatches / 200036; FMA dekker 0/100000 (incl. cancellation cases), naive 24902/100000. GitHub CI result: pending. PS4 checksum test (M3b): pending.
 - M3a: src/emu + tests/test_emu.cpp added. EMU test workflow: green on GitHub. Numbers: pending verification (see CI log).
 - M3a DONE: GitHub CI matches local results exactly. checksum_bmi2=a19f0fe836fc83fe checksum_fma=7de16c345ebb0d65. PEXT/PDEP 0/200036 mismatches. FMA dekker 0/100000, naive 24902/100000. PS4 test (M3b): pending.
+- M3b DONE (evidence: photo of /data/pce_stage.txt on PS4 fw 14.02): PS4 emulation checksums match CI exactly. bmi2=a19f0fe836fc83fe fma=7de16c345ebb0d65. Open issue: app shows an error on launch/exit (CE code not captured yet). Performance not measured yet.
