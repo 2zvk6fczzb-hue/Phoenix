@@ -1,0 +1,15 @@
+name: EMU test
+on: [push, workflow_dispatch]
+jobs:
+  emu-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check files exist
+        run: ls -la src/emu tests
+      - name: CPU features of this runner
+        run: grep -m1 -o -w -E 'bmi2|fma|avx2' /proc/cpuinfo | sort -u
+      - name: Build emulation tests
+        run: g++ -O2 -ffp-contract=off -mbmi2 -mfma -Wall -Wextra -o test_emu tests/test_emu.cpp
+      - name: Run emulation tests
+        run: ./test_emu
