@@ -4,3 +4,4 @@
 - M2: PCE staged diagnostic PKG built on GitHub Actions. PS4 test: pending.
 - M2 DONE: PCE v0.1 ran on PS4 fw 14.02. AMD family 0x16. AVX=1 FMA=0 AVX2=0 BMI1=1 BMI2=0. xcr0=0x7 (AVX enabled). Matches Jaguar prediction.
 - M3a: src/emu (bmi2.h, fma.h, selftest.h) + tests/test_emu.cpp. Local Linux test: PEXT/PDEP 0 mismatches / 200036; FMA dekker 0/100000 (incl. cancellation cases), naive 24902/100000. GitHub CI result: pending. PS4 checksum test (M3b): pending.
+- M3a: src/emu + tests/test_emu.cpp added. EMU test workflow: green on GitHub. Numbers: pending verification (see CI log).
