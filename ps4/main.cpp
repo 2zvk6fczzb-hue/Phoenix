@@ -1,8 +1,7 @@
 #include "cpu_scan.h"
 #include "../src/emu/selftest.h"
-#ifndef PCE_LOCAL
+#include "../src/emu/bench.h"
 #include <unistd.h>
-#endif
 
 #ifdef PCE_LOCAL
 static const char* kPaths[] = { "pce_stage.txt" };
@@ -67,6 +66,43 @@ int main() {
         std::fprintf(f, "expected bmi2: a19f0fe836fc83fe\n");
         std::fprintf(f, "expected fma:  7de16c345ebb0d65\n");
         std::fprintf(f, "stage 8: done\n");
+        std::fclose(f);
+    }
+    // M3c: speed of the software emulation (TSC ticks, best of 3)
+    logline("a", "stage 9: benchmark start");
+    const unsigned BN = 300000;
+    uint64_t sink = 0;
+    uint64_t c0 = bench_rdtsc();
+    usleep(200000);
+    uint64_t c1 = bench_rdtsc();
+    uint64_t tsc_mhz = (c1 - c0) * 5 / 1000000;
+    uint64_t bi = bench_min3(bench_base_int, BN, &sink);
+    uint64_t bf = bench_min3(bench_base_fma, BN, &sink);
+    uint64_t t_pext = bench_min3(bench_emu_pext, BN, &sink);
+    uint64_t t_pdep = bench_min3(bench_emu_pdep, BN, &sink);
+    uint64_t t_fma = bench_min3(bench_emu_fma_dekker, BN, &sink);
+    uint64_t t_naive = bench_min3(bench_emu_fma_naive, BN, &sink);
+    uint64_t e1 = bench_net_x100(t_pext, bi, BN);
+    uint64_t e2 = bench_net_x100(t_pdep, bi, BN);
+    uint64_t e3 = bench_net_x100(t_fma, bf, BN);
+    uint64_t e4 = bench_net_x100(t_naive, bf, BN);
+    for (unsigned i = 0; i < kNumPaths; ++i) {
+        FILE* f = std::fopen(kPaths[i], "a");
+        if (!f) continue;
+#ifdef __OPTIMIZE__
+        std::fprintf(f, "build: optimized\n");
+#else
+        std::fprintf(f, "build: NOT optimized (-O0)\n");
+#endif
+        std::fprintf(f, "TSC rate approx: %llu MHz\n", (unsigned long long)tsc_mhz);
+        std::fprintf(f, "net ticks/op x100: emu PEXT=%llu emu PDEP=%llu\n", (unsigned long long)e1, (unsigned long long)e2);
+        std::fprintf(f, "net ticks/op x100: emu FMA dekker=%llu naive=%llu\n", (unsigned long long)e3, (unsigned long long)e4);
+        if (tsc_mhz) {
+            std::fprintf(f, "est ns/op: PEXT=%llu FMA dekker=%llu\n",
+                (unsigned long long)(e1 * 10 / tsc_mhz), (unsigned long long)(e3 * 10 / tsc_mhz));
+        }
+        std::fprintf(f, "sink=%llx\n", (unsigned long long)sink);
+        std::fprintf(f, "stage 10: benchmark done\n");
         std::fclose(f);
     }
 #ifndef PCE_LOCAL
