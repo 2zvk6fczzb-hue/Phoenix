@@ -8,3 +8,4 @@
 - M3a DONE: GitHub CI matches local results exactly. checksum_bmi2=a19f0fe836fc83fe checksum_fma=7de16c345ebb0d65. PEXT/PDEP 0/200036 mismatches. FMA dekker 0/100000, naive 24902/100000. PS4 test (M3b): pending.
 - M3b DONE (evidence: photo of /data/pce_stage.txt on PS4 fw 14.02): PS4 emulation checksums match CI exactly. bmi2=a19f0fe836fc83fe fma=7de16c345ebb0d65. Open issue: app shows an error on launch/exit (CE code not captured yet). Performance not measured yet.
 - Open issue: app shows CE-34878-0 after finishing (stage 8 written). Hypothesis: return from main. Experiment: idle loop after stage 8. Result: pending.
+- Open issue (CE-34878-0 after stage 8): idle-loop experiment deployed. CI green. PS4 result: pending.
