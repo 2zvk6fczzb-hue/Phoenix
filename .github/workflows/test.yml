@@ -55,7 +55,8 @@ jobs:
           cp $GITHUB_WORKSPACE/ps4/main.cpp $GITHUB_WORKSPACE/ps4/cpu_scan.h hello_world/
           mkdir -p src/emu
           cp $GITHUB_WORKSPACE/src/emu/*.h src/emu/
-          sed -i -e 's/^TITLE[[:space:]]*:=.*/TITLE := Phoenix PCE/' -e 's/^TITLE_ID[[:space:]]*:=.*/TITLE_ID := PHNX00001/' -e 's/^CONTENT_ID[[:space:]]*:=.*/CONTENT_ID := IV0000-PHNX00001_00-PHOENIXPCE000000/' Makefile
+          sed -i -e 's/^#\?EXTRAFLAGS[[:space:]]*:=.*/EXTRAFLAGS := -O2 -ffp-contract=off/' -e 's/^TITLE[[:space:]]*:=.*/TITLE := Phoenix PCE/' -e 's/^TITLE_ID[[:space:]]*:=.*/TITLE_ID := PHNX00001/' -e 's/^CONTENT_ID[[:space:]]*:=.*/CONTENT_ID := IV0000-PHNX00001_00-PHOENIXPCE000000/' Makefile
+          grep -n EXTRAFLAGS Makefile | head -3
           make
           ls -la *.pkg
       - name: Upload PKG
