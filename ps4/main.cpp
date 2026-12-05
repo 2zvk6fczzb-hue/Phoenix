@@ -1,5 +1,8 @@
 #include "cpu_scan.h"
 #include "../src/emu/selftest.h"
+#ifndef PCE_LOCAL
+#include <unistd.h>
+#endif
 
 #ifdef PCE_LOCAL
 static const char* kPaths[] = { "pce_stage.txt" };
@@ -66,5 +69,10 @@ int main() {
         std::fprintf(f, "stage 8: done\n");
         std::fclose(f);
     }
+#ifndef PCE_LOCAL
+    // Experiment: stay alive instead of returning from main, to test whether
+    // returning is what triggers the CE-34878-0 crash message. Exit with the PS button.
+    for (;;) usleep(1000000);
+#endif
     return 0;
 }
