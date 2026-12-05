@@ -1,4 +1,5 @@
 #include "cpu_scan.h"
+#include "../src/emu/selftest.h"
 
 #ifdef PCE_LOCAL
 static const char* kPaths[] = { "pce_stage.txt" };
@@ -47,7 +48,22 @@ int main() {
         if (!f) continue;
         std::fprintf(f, "stage 5: full scan ok\n");
         write_cpu_report(f, ci);
-        std::fprintf(f, "stage 6: done\n");
+        std::fprintf(f, "stage 6: cpu report done\n");
+        std::fclose(f);
+    }
+
+    // M3b: software emulation checksums (compare with the GitHub CI values)
+    logline("a", "stage 7: computing emulation checksums (N=100000)");
+    unsigned long long hb = (unsigned long long)emu_checksum_bmi2(100000);
+    unsigned long long hf = (unsigned long long)emu_checksum_fma(100000);
+    for (unsigned i = 0; i < kNumPaths; ++i) {
+        FILE* f = std::fopen(kPaths[i], "a");
+        if (!f) continue;
+        std::fprintf(f, "checksum_bmi2: %016llx\n", hb);
+        std::fprintf(f, "checksum_fma:  %016llx\n", hf);
+        std::fprintf(f, "expected bmi2: a19f0fe836fc83fe\n");
+        std::fprintf(f, "expected fma:  7de16c345ebb0d65\n");
+        std::fprintf(f, "stage 8: done\n");
         std::fclose(f);
     }
     return 0;
