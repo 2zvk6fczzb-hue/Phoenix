@@ -9,3 +9,4 @@
 - M3b DONE (evidence: photo of /data/pce_stage.txt on PS4 fw 14.02): PS4 emulation checksums match CI exactly. bmi2=a19f0fe836fc83fe fma=7de16c345ebb0d65. Open issue: app shows an error on launch/exit (CE code not captured yet). Performance not measured yet.
 - Open issue: app shows CE-34878-0 after finishing (stage 8 written). Hypothesis: return from main. Experiment: idle loop after stage 8. Result: pending.
 - Open issue (CE-34878-0 after stage 8): idle-loop experiment deployed. CI green. PS4 result: pending.
+- Open issue RESOLVED (evidence: user report on PS4): CE-34878-0 no longer appears after adding idle loop at end of main. Cause: returning from main. Still to confirm: pce_stage.txt content and behavior on Close Application.
