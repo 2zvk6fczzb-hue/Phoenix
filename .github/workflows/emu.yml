@@ -13,3 +13,11 @@ jobs:
         run: g++ -O2 -ffp-contract=off -mbmi2 -mfma -Wall -Wextra -o test_emu tests/test_emu.cpp
       - name: Run emulation tests
         run: ./test_emu
+      - name: Build benchmark
+        run: g++ -O2 -ffp-contract=off -mbmi2 -mfma -Wall -Wextra -o test_bench tests/test_bench.cpp
+      - name: Run benchmark
+        run: ./test_bench
+      - name: Build M4 float FMA test
+        run: g++ -O2 -ffp-contract=off -mfma -Wall -Wextra -o test_fma_ps tests/test_fma_ps.cpp
+      - name: Run M4 float FMA test
+        run: ./test_fma_ps
