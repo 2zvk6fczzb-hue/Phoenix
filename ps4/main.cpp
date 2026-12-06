@@ -1,6 +1,7 @@
 #include "cpu_scan.h"
 #include "../src/emu/selftest.h"
 #include "../src/emu/bench.h"
+#include "../src/emu/m4.h"
 #include <unistd.h>
 
 #ifdef PCE_LOCAL
@@ -103,6 +104,24 @@ int main() {
         }
         std::fprintf(f, "sink=%llx\n", (unsigned long long)sink);
         std::fprintf(f, "stage 10: benchmark done\n");
+        std::fclose(f);
+    }
+    // M4: 4-lane float FMA emulation (SSE2, round-to-odd)
+    logline("a", "stage 11: M4 float FMA emulation start");
+    unsigned long long hps = (unsigned long long)emu_checksum_fma_ps(100000);
+    uint64_t base4 = bench_min3(bench_base_fma_ps, BN, &sink);
+    uint64_t emu4 = bench_min3(bench_emu_fma_ps, BN, &sink);
+    uint64_t e5 = bench_net_x100(emu4, base4, BN);
+    for (unsigned i = 0; i < kNumPaths; ++i) {
+        FILE* f = std::fopen(kPaths[i], "a");
+        if (!f) continue;
+        std::fprintf(f, "checksum_fma_ps: %016llx\n", hps);
+        std::fprintf(f, "expected fma_ps: 03e48e03ce97c88f\n");
+        std::fprintf(f, "net ticks per 4-float op x100: emu=%llu\n", (unsigned long long)e5);
+        if (tsc_mhz) {
+            std::fprintf(f, "est ns per 4-float op: %llu\n", (unsigned long long)(e5 * 10 / tsc_mhz));
+        }
+        std::fprintf(f, "stage 12: M4 done\n");
         std::fclose(f);
     }
 #ifndef PCE_LOCAL
